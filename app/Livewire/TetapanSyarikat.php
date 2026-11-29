@@ -9,6 +9,7 @@ use App\Models\PeringkatAliran;
 use App\Models\Syarikat;
 use App\Support\Logo;
 use App\Support\SyarikatSemasa;
+use App\Support\WhatsApp;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -46,7 +47,7 @@ class TetapanSyarikat extends Component
     public function mount(): void
     {
         $this->pastikanBoleh();
-        $this->maklumat = $this->syarikat()->only(['nama', 'sufiks', 'jabatan', 'kod_awalan', 'zon_waktu']);
+        $this->maklumat = $this->syarikat()->only(['nama', 'sufiks', 'jabatan', 'kod_awalan', 'zon_waktu', 'whatsapp']);
         $this->muatSenarai();
     }
 
@@ -61,10 +62,13 @@ class TetapanSyarikat extends Component
             'maklumat.jabatan' => ['nullable', 'string', 'max:60'],
             'maklumat.kod_awalan' => ['required', 'string', 'max:12', 'regex:/^[A-Z0-9]+-?$/'],
             'maklumat.zon_waktu' => ['required', 'timezone:all'],
-        ], ['maklumat.kod_awalan.regex' => 'Huruf besar dan nombor sahaja, boleh diakhiri "-" (cth FC-).'])['maklumat'];
+            'maklumat.whatsapp' => ['nullable', 'string', 'max:20', 'regex:/^[+\d\s-]*$/'],
+        ], ['maklumat.kod_awalan.regex' => 'Huruf besar dan nombor sahaja, boleh diakhiri "-" (cth FC-).',
+            'maklumat.whatsapp.regex' => 'Nombor telefon sahaja, cth 012-345 6789.'])['maklumat'];
 
         $s = $this->syarikat();
-        $s->update([...$data, 'sufiks' => (string) $data['sufiks'], 'jabatan' => (string) $data['jabatan']]);
+        $s->update([...$data, 'sufiks' => (string) $data['sufiks'], 'jabatan' => (string) $data['jabatan'],
+            'whatsapp' => (string) WhatsApp::nombor($data['whatsapp'] ?? '')]);
         LogAktiviti::catat('Ubah tetapan syarikat', collect($s->getChanges())->except('updated_at')->keys()->implode(', '));
         $this->mesej = 'Maklumat syarikat disimpan.';
     }

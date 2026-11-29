@@ -251,4 +251,5 @@ Kedua-dua mesti lulus sebelum push. Ujian RLS/trigger dilangkau dalam SQLite.
 - [ ] Panel pentadbir (Filament)
 - [ ] PWA, masa nyata (Reverb)
 - [ ] Migrasi Fine Cabinetry
-- [ ] Invois PDF, notifikasi WhatsApp, pembantu bil AI
+- [x] WhatsApp tanpa API (`WhatsApp`, wa.me): resit → klien, ingatkan baki, maklumkan pengurusan (syarikat.whatsapp) untuk bayaran Menunggu
+- [ ] Invois PDF, WhatsApp automatik (Cloud API), pembantu bil AI

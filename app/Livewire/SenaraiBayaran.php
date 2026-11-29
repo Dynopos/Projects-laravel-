@@ -6,6 +6,7 @@ use App\Livewire\Concerns\RekodSuara;
 use App\Models\Bayaran;
 use App\Models\Projek;
 use App\Support\Kiraan;
+use App\Support\SyarikatSemasa;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -122,7 +123,7 @@ class SenaraiBayaran extends Component
         $menunggu = $kumpulan->where('status', Bayaran::MENUNGGU);
         $deposit = $diterima->filter(fn ($r) => preg_match(Kiraan::REGEX_DEPOSIT, (string) $r->jenis));
 
-        $senarai = $tapis->with('projek:id,syarikat_id,kod,nama')->orderByRaw('tarikh is null, tarikh desc')->orderByDesc('id')->get();
+        $senarai = $tapis->with(['projek:id,syarikat_id,kod,nama,klien,telefon', 'perekod:id,name'])->orderByRaw('tarikh is null, tarikh desc')->orderByDesc('id')->get();
         if ($this->jenis === 'deposit') {
             $senarai = $senarai->filter(fn ($b) => preg_match(Kiraan::REGEX_DEPOSIT, (string) $b->jenis))->values();
         }
@@ -131,8 +132,13 @@ class SenaraiBayaran extends Component
             $senarai->forPage($halaman, 30)->values(), $senarai->count(), 30, $halaman, ['pageName' => 'page']
         );
 
+        // Jumlah projek untuk resit WhatsApp (hanya projek dalam halaman ini).
+        $jumlahProjek = Kiraan::projekDenganJumlah(Projek::whereIn('id', $paparan->getCollection()->pluck('projek_id')->unique()))->keyBy('id');
+
         return view('livewire.senarai-bayaran', [
             'senarai' => $paparan,
+            'jumlahProjek' => $jumlahProjek,
+            'syarikat' => app(SyarikatSemasa::class)->wajib(),
             'jumlahSenarai' => $senarai->sum(fn ($b) => Kiraan::sen($b->amaun)),
             'projekSemua' => $projek,
             'projekRekod' => $projek->filter(fn ($p) => $user->can('rekod', $p))->values(),

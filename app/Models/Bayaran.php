@@ -29,6 +29,11 @@ class Bayaran extends Model
         return $this->belongsTo(Projek::class);
     }
 
+    public function perekod(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'dicipta_oleh');
+    }
+
     public function kerja(): BelongsTo
     {
         return $this->belongsTo(Kerja::class);

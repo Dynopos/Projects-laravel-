@@ -11,6 +11,8 @@
         <div><label>Nama syarikat</label><input class="field" wire:model="maklumat.nama">@error('maklumat.nama')<div class="ralat">{{ $message }}</div>@enderror</div>
         <div><label>Sufiks <small style="color:var(--muted)">(warna emas, cth " SDN BHD")</small></label><input class="field" wire:model="maklumat.sufiks"></div>
         <div><label>Jabatan</label><input class="field" wire:model="maklumat.jabatan"></div>
+        <div><label>WhatsApp pengurusan <small style="color:var(--muted)">(makluman bayaran menunggu)</small></label><input class="field" wire:model="maklumat.whatsapp" inputmode="tel" placeholder="012-345 6789">
+          @error('maklumat.whatsapp')<div class="ralat">{{ $message }}</div>@enderror</div>
         <div><label>Awalan kod projek</label><input class="field" wire:model="maklumat.kod_awalan" style="text-transform:uppercase">
           @error('maklumat.kod_awalan')<div class="ralat">{{ $message }}</div>@else<div class="hint" style="margin-top:6px">Projek baharu: {{ $maklumat['kod_awalan'] ?? '' }}01, {{ $maklumat['kod_awalan'] ?? '' }}02… Kod sedia ada tidak berubah.</div>@enderror</div>
         <div class="full"><label>Zon waktu</label>

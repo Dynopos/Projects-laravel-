@@ -1,11 +1,13 @@
 @php($rm = fn ($sen) => \App\Support\Kiraan::rm($sen))
 @php($sen = fn ($x) => \App\Support\Kiraan::sen($x))
+@php($syk = app(\App\Support\SyarikatSemasa::class)->wajib())
 <div>
   <div class="head">
     <div>
       <p style="margin:0 0 4px"><a href="{{ $p->jenisStatus() === 'siap' ? route('arkib') : route('projek') }}" wire:navigate style="color:var(--biru);text-decoration:none">← Senarai projek</a></p>
       <h1>{{ $p->kod }} — {{ $p->nama }}</h1>
-      <p>{{ $p->klien ?: 'Tiada nama klien' }} · <x-status :s="$p->status" /></p>
+      <p>{{ $p->klien ?: 'Tiada nama klien' }} · <x-status :s="$p->status" />
+        @if($p->baki_sen > 0 && $pengurusan) · <x-butang-wa :href="\App\Support\WhatsApp::baki($projek, $syk, $p->diterima_sen, $p->nilai_sen)" label="Ingatkan baki" tajuk="Hantar peringatan baki kepada klien melalui WhatsApp" />@endif</p>
     </div>
     <div class="acts">
       @if($bolehRekod)
@@ -180,6 +182,11 @@
         <td><span class="tag t-{{ \Illuminate\Support\Str::slug($b->status) }}"><i></i>{{ $b->status }}</span></td>
         <td class="num">{{ $rm($sen($b->amaun)) }}</td>
         <td><div class="rowact">
+          @if($b->menunggu())
+            <x-butang-wa :href="\App\Support\WhatsApp::maklum($b, $projek, $syk, auth()->user()->name)" tajuk="Maklumkan pengurusan melalui WhatsApp" />
+          @elseif($pengurusan)
+            <x-butang-wa :href="\App\Support\WhatsApp::resit($b, $projek, $syk, $p->diterima_sen, $p->nilai_sen)" tajuk="Hantar resit kepada klien melalui WhatsApp" />
+          @endif
           @can('sahkan', $b)<button class="btn sm biru" wire:click="sahkan({{ $b->id }})">Sahkan</button>@endcan
           @can('delete', $b)<button class="mini" title="Padam" wire:click="padamBayaran({{ $b->id }})" wire:confirm="Padam bayaran ini?"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg></button>@endcan
         </div></td>

@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Table('syarikat')]
-#[Fillable(['nama', 'sufiks', 'jabatan', 'logo_path', 'subdomain', 'domain', 'kod_awalan', 'status', 'aktif_hingga', 'peringatan', 'zon_waktu'])]
+#[Fillable(['nama', 'sufiks', 'jabatan', 'logo_path', 'subdomain', 'domain', 'kod_awalan', 'status', 'aktif_hingga', 'peringatan', 'zon_waktu', 'whatsapp'])]
 class Syarikat extends Model
 {
     use HasFactory;
@@ -20,7 +20,7 @@ class Syarikat extends Model
     /** Sama dengan nilai lalai migrasi — supaya model yang baru dicipta tidak null. */
     protected $attributes = [
         'sufiks' => '', 'jabatan' => 'Jabatan Projek', 'kod_awalan' => 'PRJ-',
-        'status' => 'percubaan', 'zon_waktu' => 'Asia/Kuala_Lumpur',
+        'status' => 'percubaan', 'zon_waktu' => 'Asia/Kuala_Lumpur', 'whatsapp' => '',
     ];
 
     protected function casts(): array

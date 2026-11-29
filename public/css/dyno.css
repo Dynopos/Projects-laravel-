@@ -457,3 +457,13 @@ tr.baris-klik:hover td{background:var(--hover)}
 @media(prefers-reduced-motion:reduce){.btn.suara.dengar{animation:none}}
 .didengar{margin:14px 0 0;padding:10px 14px;border-radius:12px;border:1px solid var(--biru);background:var(--biru-soft);font-size:13.5px}
 .didengar span{color:var(--ink2)}
+/* butang WhatsApp (wa.me) */
+.wa svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+a.mini.wa,a.btn.wa{color:#25a85a;border-color:rgba(37,168,90,.45);text-decoration:none}
+a.mini.wa{display:inline-grid;place-items:center}
+a.mini.wa:hover,a.btn.wa:hover{background:rgba(37,168,90,.1)}
+/* Lajur tindakan (Sahkan, WhatsApp, padam) melekat di kanan bila jadual ditatal di telefon. */
+@media(max-width:820px){
+  .tbl td:has(> .rowact),.tbl th:last-child{position:sticky;right:0;background:var(--card);box-shadow:-8px 0 12px -8px rgba(0,0,0,.5)}
+  .rowact{flex-wrap:nowrap}
+}
