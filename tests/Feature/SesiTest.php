@@ -4,6 +4,7 @@ use App\Enums\Peranan;
 use App\Mail\JemputanMail;
 use App\Models\LogAktiviti;
 use App\Models\PeringkatAliran;
+use App\Models\Projek;
 use App\Models\Syarikat;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
@@ -115,13 +116,13 @@ it('dyno:demo cipta ruang demo dengan kata laluan sendiri dan boleh set semula',
     $s = semasa()->tanpaSkop(fn () => Syarikat::where('subdomain', 'demo')->sole());
     $u = User::where('email', 'pemilik@demo.test')->sole();
     expect(Hash::check('DemoUjian26', $u->password))->toBeTrue()
-        ->and(semasa()->tanpaSkop(fn () => \App\Models\Projek::where('syarikat_id', $s->id)->count()))->toBeGreaterThan(0);
+        ->and(semasa()->tanpaSkop(fn () => Projek::where('syarikat_id', $s->id)->count()))->toBeGreaterThan(0);
 
     $this->post(urlSyarikat($s, '/masuk'), ['email' => 'pemilik@demo.test', 'password' => 'DemoUjian26'])->assertRedirect();
     $this->assertAuthenticated();
 
-    $n = semasa()->tanpaSkop(fn () => \App\Models\Projek::where('syarikat_id', $s->id)->count());
+    $n = semasa()->tanpaSkop(fn () => Projek::where('syarikat_id', $s->id)->count());
     $this->artisan('dyno:demo', ['--kata-laluan' => 'Baru12345', '--set-semula' => true])->assertSuccessful();
-    expect(semasa()->tanpaSkop(fn () => \App\Models\Projek::where('syarikat_id', $s->id)->count()))->toBe($n)
+    expect(semasa()->tanpaSkop(fn () => Projek::where('syarikat_id', $s->id)->count()))->toBe($n)
         ->and(Hash::check('Baru12345', $u->fresh()->password))->toBeTrue();
 });

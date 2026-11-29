@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\BelanjaUmum;
 use App\Models\Projek;
 use App\Models\Syarikat;
+use App\Observers\CatatAktiviti;
 use App\Support\SyarikatSemasa;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Console\Command;
@@ -35,10 +36,13 @@ class SyarikatDemo extends Command
         }
 
         if ($this->option('set-semula')) {
-            $semasa->tanpaSkop(function () {
+            $semasa->tanpaSkop(function () use ($semasa) {
                 if ($s = Syarikat::where('subdomain', 'demo')->first()) {
-                    Projek::where('syarikat_id', $s->id)->get()->each->delete();     // bayaran, belanja, kerja ikut cascade
-                    BelanjaUmum::where('syarikat_id', $s->id)->delete();
+                    // Sebagai syarikat demo (log & RLS), tanpa satu log bagi setiap rekod.
+                    $semasa->sebagai($s, fn () => CatatAktiviti::senyap(function () {
+                        Projek::query()->get()->each->delete();     // bayaran, belanja, kerja ikut cascade
+                        BelanjaUmum::query()->delete();
+                    }));
                     $this->line('Data demo lama dipadam.');
                 }
             });
