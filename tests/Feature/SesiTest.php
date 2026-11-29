@@ -8,6 +8,7 @@ use App\Models\Syarikat;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 
 beforeEach(function () {
@@ -105,4 +106,22 @@ it('arahan dyno:jemput-pemilik terbit semula pautan, kemudian beritahu bila pemi
 
     $this->artisan('dyno:jemput-pemilik', ['subdomain' => 'faiz'])->expectsOutputToContain('Pemilik sudah mendaftar')->assertSuccessful();
     $this->artisan('dyno:jemput-pemilik', ['subdomain' => 'tiada'])->assertFailed();
+});
+
+it('dyno:demo cipta ruang demo dengan kata laluan sendiri dan boleh set semula', function () {
+    $this->artisan('dyno:demo', ['--kata-laluan' => 'password'])->assertFailed();
+    $this->artisan('dyno:demo', ['--kata-laluan' => 'DemoUjian26'])->expectsOutputToContain('demo.')->assertSuccessful();
+
+    $s = semasa()->tanpaSkop(fn () => Syarikat::where('subdomain', 'demo')->sole());
+    $u = User::where('email', 'pemilik@demo.test')->sole();
+    expect(Hash::check('DemoUjian26', $u->password))->toBeTrue()
+        ->and(semasa()->tanpaSkop(fn () => \App\Models\Projek::where('syarikat_id', $s->id)->count()))->toBeGreaterThan(0);
+
+    $this->post(urlSyarikat($s, '/masuk'), ['email' => 'pemilik@demo.test', 'password' => 'DemoUjian26'])->assertRedirect();
+    $this->assertAuthenticated();
+
+    $n = semasa()->tanpaSkop(fn () => \App\Models\Projek::where('syarikat_id', $s->id)->count());
+    $this->artisan('dyno:demo', ['--kata-laluan' => 'Baru12345', '--set-semula' => true])->assertSuccessful();
+    expect(semasa()->tanpaSkop(fn () => \App\Models\Projek::where('syarikat_id', $s->id)->count()))->toBe($n)
+        ->and(Hash::check('Baru12345', $u->fresh()->password))->toBeTrue();
 });

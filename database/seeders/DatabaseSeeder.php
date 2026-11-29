@@ -16,9 +16,13 @@ use Illuminate\Support\Facades\DB;
  * data pelanggan dalam repo.
  *
  * Akaun demo (kata laluan: password) — untuk pembangunan tempatan SAHAJA.
+ * Produksi: `php artisan dyno:demo` (kata laluan sendiri, bukan "password").
  */
 class DatabaseSeeder extends Seeder
 {
+    /** Ditetapkan oleh dyno:demo; null = "password" untuk akaun baharu sahaja (tempatan). */
+    public ?string $kataLaluan = null;
+
     public function run(): void
     {
         $semasa = app(SyarikatSemasa::class);
@@ -37,7 +41,10 @@ class DatabaseSeeder extends Seeder
                 ['Akauntan Demo', 'akauntan@demo.test', Peranan::Akauntan],
             ];
             foreach ($akaun as [$nama, $email, $peranan]) {
-                $u = User::firstOrCreate(['email' => $email], ['name' => $nama, 'password' => 'password']);
+                $u = User::firstOrCreate(['email' => $email], ['name' => $nama, 'password' => $this->kataLaluan ?? 'password']);
+                if ($this->kataLaluan) {
+                    $u->forceFill(['password' => $this->kataLaluan, 'email_verified_at' => now()])->save();
+                }
                 $s->tambahAhli($u, $peranan);
             }
 
