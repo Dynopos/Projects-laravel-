@@ -92,6 +92,26 @@ function tukarTema(){
 }
 document.addEventListener('livewire:navigated',()=>togolMenu(false));
 </script>
+<script>
+// 🎤 Rekod dengan suara: Web Speech API (Chrome/Android, Safari/iPhone). Tiada sokongan → kotak taip
+// (papan kekunci telefon juga ada butang mikrofon). Teks dihantar ke $wire.suara() untuk diisi ke borang.
+document.addEventListener('alpine:init', () => {
+  Alpine.data('suaraDyno', (contoh) => ({
+    dengar: false, r: null,
+    mula() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (this.dengar) { this.r?.stop(); return; }
+      if (!SR) { const t = prompt('Taip atau guna mikrofon papan kekunci.\nContoh: ' + contoh); if (t) this.$wire.suara(t); return; }
+      const r = this.r = new SR();
+      r.lang = 'ms-MY'; r.interimResults = false; r.maxAlternatives = 1;
+      r.onresult = e => this.$wire.suara(e.results[0][0].transcript);
+      r.onerror = e => { if (e.error === 'not-allowed') alert('Benarkan akses mikrofon untuk laman ini dalam tetapan pelayar.'); };
+      r.onend = () => { this.dengar = false; };
+      this.dengar = true; r.start();
+    },
+  }));
+});
+</script>
 @livewireScripts
 </body>
 </html>

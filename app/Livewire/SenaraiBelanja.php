@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\RekodSuara;
 use App\Models\Belanja;
 use App\Models\BelanjaUmum;
 use App\Models\KategoriBelanja;
@@ -23,7 +24,7 @@ use Livewire\WithPagination;
 #[Title('Perbelanjaan')]
 class SenaraiBelanja extends Component
 {
-    use WithPagination;
+    use RekodSuara, WithPagination;
 
     #[Url]
     public string $projek = '';
@@ -66,6 +67,24 @@ class SenaraiBelanja extends Component
         $this->borangBuka = true;
     }
 
+    public function suara(string $teks): void
+    {
+        $user = auth()->user();
+        $projek = $this->projekDilihat()->get()->filter(fn ($p) => $user->can('rekod', $p))->values();
+        $r = $this->huraiSuara($teks, 'belanja', $projek);
+
+        if ($this->paparan === 'umum') {
+            abort_unless($this->bolehTulisUmum(), 403);
+            $this->bukaUmum();
+            $this->bu = self::isi($this->bu, ['amaun' => $r['amaun'], 'tarikh' => $r['tarikh'], 'penerima' => $r['penerima'], 'nota' => $r['nota']]);
+
+            return;
+        }
+        $this->bukaBorang();
+        $this->bl = self::isi($this->bl, ['projek_id' => $r['projek_id'], 'kategori' => $r['kategori'], 'amaun' => $r['amaun'],
+            'tarikh' => $r['tarikh'], 'penerima' => $r['penerima'], 'nota' => $r['nota']]);
+    }
+
     public function simpan(): void
     {
         $data = $this->validate([
@@ -86,6 +105,7 @@ class SenaraiBelanja extends Component
             'penerima' => (string) $data['penerima'], 'nota' => $data['nota'] ?: null,
         ]);
         $this->borangBuka = false;
+        $this->dengar = null;
     }
 
     /** Klik projek dalam paparan "Ikut projek" → senarai perbelanjaan projek itu. */
@@ -122,6 +142,7 @@ class SenaraiBelanja extends Component
             'penerima' => (string) $data['penerima'], 'nota' => $data['nota'] ?: null,
         ]);
         $this->umumBuka = false;
+        $this->dengar = null;
     }
 
     public function padamUmum(int $id): void

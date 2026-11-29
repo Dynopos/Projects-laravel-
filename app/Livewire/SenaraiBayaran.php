@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\RekodSuara;
 use App\Models\Bayaran;
 use App\Models\Projek;
 use App\Support\Kiraan;
@@ -21,7 +22,7 @@ use Livewire\WithPagination;
 #[Title('Pembayaran')]
 class SenaraiBayaran extends Component
 {
-    use WithPagination;
+    use RekodSuara, WithPagination;
 
     #[Url]
     public string $projek = '';
@@ -61,6 +62,16 @@ class SenaraiBayaran extends Component
         $this->borangBuka = true;
     }
 
+    public function suara(string $teks): void
+    {
+        $user = auth()->user();
+        $projek = Projek::query()->bolehDilihat($user)->get()->filter(fn ($p) => $user->can('rekod', $p))->values();
+        $r = $this->huraiSuara($teks, 'bayaran', $projek);
+        $this->bukaBorang();
+        $this->b = self::isi($this->b, ['projek_id' => $r['projek_id'], 'pembayar' => $r['pembayar'], 'jenis' => $r['jenis_bayaran'],
+            'amaun' => $r['amaun'], 'tarikh' => $r['tarikh'], 'kaedah' => $r['kaedah']]);
+    }
+
     public function simpan(): void
     {
         $data = $this->validate([
@@ -78,6 +89,7 @@ class SenaraiBayaran extends Component
         $this->authorize('rekod', $p);
         $p->rekodBayaran(auth()->user(), $data);
         $this->borangBuka = false;
+        $this->dengar = null;
     }
 
     public function sahkan(int $id): void

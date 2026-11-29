@@ -449,3 +449,11 @@ tr.baris-klik:hover td{background:var(--hover)}
 /* Butang tindakan halaman turun ke baris baharu di telefon, bukan terkeluar dari skrin. */
 .head .acts{flex-wrap:wrap}
 @media(max-width:640px){.head .acts{margin-left:0;width:100%}}
+
+/* ---------- rekod dengan suara ---------- */
+.btn.suara svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.btn.suara.dengar{border-color:var(--crit);color:var(--crit);animation:denyut 1.2s ease-in-out infinite}
+@keyframes denyut{50%{box-shadow:0 0 0 6px rgba(224,106,106,.18)}}
+@media(prefers-reduced-motion:reduce){.btn.suara.dengar{animation:none}}
+.didengar{margin:14px 0 0;padding:10px 14px;border-radius:12px;border:1px solid var(--biru);background:var(--biru-soft);font-size:13.5px}
+.didengar span{color:var(--ink2)}

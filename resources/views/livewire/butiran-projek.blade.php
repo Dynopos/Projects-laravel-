@@ -9,6 +9,7 @@
     </div>
     <div class="acts">
       @if($bolehRekod)
+        <x-butang-suara contoh="beli simen 250 ringgit / terima 400 daripada Encik Ali" />
         <button class="btn" wire:click="bukaRekod('bayaran')">+ Bayaran</button>
         <button class="btn" wire:click="bukaRekod('belanja')">+ Perbelanjaan</button>
       @endif
@@ -26,6 +27,7 @@
 
   @if($rekod === 'bayaran')
     <form class="borang" wire:submit="simpanBayaran">
+      <x-didengar :teks="$dengar" />
       <div class="g2">
         @if($kerja->isNotEmpty())
           <div class="full"><label>Kerja</label><select class="field" wire:model="b.kerja_id"><option value="">— Tidak ditetapkan —</option>@foreach($kerja as $kj)<option value="{{ $kj->id }}">{{ $kj->nama }}{{ $kj->siap ? ' (siap)' : '' }}</option>@endforeach</select></div>
@@ -49,6 +51,7 @@
     </form>
   @elseif($rekod === 'belanja')
     <form class="borang" wire:submit="simpanBelanja">
+      <x-didengar :teks="$dengar" />
       <div class="g2">
         @if($kerja->isNotEmpty())
           <div class="full"><label>Kerja</label><select class="field" wire:model="bl.kerja_id"><option value="">— Tidak ditetapkan —</option>@foreach($kerja as $kj)<option value="{{ $kj->id }}">{{ $kj->nama }}{{ $kj->siap ? ' (siap)' : '' }}</option>@endforeach</select></div>

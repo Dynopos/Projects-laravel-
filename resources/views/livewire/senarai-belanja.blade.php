@@ -5,16 +5,17 @@
     <div class="acts">
       @if($paparan === 'umum')
         <x-butang-eksport jenis="belanja-umum" :tapisan="['kategori' => $kategori]" />
-        @if($bolehTulisUmum)<button class="btn p" wire:click="bukaUmum">+ Perbelanjaan umum</button>@endif
+        @if($bolehTulisUmum)<x-butang-suara contoh="sewa pejabat 1200 kepada Encik Lim" /><button class="btn p" wire:click="bukaUmum">+ Perbelanjaan umum</button>@endif
       @else
         <x-butang-eksport jenis="belanja" :tapisan="['projek' => $projek, 'kategori' => $kategori]" />
-        @if($projekRekod->isNotEmpty())<button class="btn p" wire:click="bukaBorang">+ Perbelanjaan</button>@endif
+        @if($projekRekod->isNotEmpty())<x-butang-suara contoh="beli simen 250 ringgit projek alumglass kedai Ah Seng" /><button class="btn p" wire:click="bukaBorang">+ Perbelanjaan</button>@endif
       @endif
     </div>
   </div>
 
   @if($borangBuka)
     <form class="borang" wire:submit="simpan">
+      <x-didengar :teks="$dengar" />
       <div class="g2">
         <div class="full"><label>Projek</label>
           <select class="field" wire:model="bl.projek_id">
@@ -34,6 +35,7 @@
 
   @if($umumBuka)
     <form class="borang" wire:submit="simpanUmum">
+      <x-didengar :teks="$dengar" />
       <div class="g2">
         <div><label>Kategori</label>
           <input class="field" wire:model="bu.kategori" list="senarai-kategori-umum" autocomplete="off">

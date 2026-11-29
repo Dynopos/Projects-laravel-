@@ -4,12 +4,13 @@
     <div><h1>Pembayaran</h1><p>Semua bayaran klien merentas projek. Bayaran <b>Menunggu</b> tidak dikira dalam baki sehingga disahkan.</p></div>
     <div class="acts">
       <x-butang-eksport jenis="bayaran" :tapisan="['projek' => $projek, 'status' => $status, 'jenis' => $jenis]" />
-      @if($projekRekod->isNotEmpty())<button class="btn p" wire:click="bukaBorang">+ Bayaran</button>@endif
+      @if($projekRekod->isNotEmpty())<x-butang-suara contoh="terima 1500 daripada Encik Ali projek alumglass transfer" /><button class="btn p" wire:click="bukaBorang">+ Bayaran</button>@endif
     </div>
   </div>
 
   @if($borangBuka)
     <form class="borang" wire:submit="simpan">
+      <x-didengar :teks="$dengar" />
       <div class="g2">
         <div class="full"><label>Projek</label>
           <select class="field" wire:model="b.projek_id">

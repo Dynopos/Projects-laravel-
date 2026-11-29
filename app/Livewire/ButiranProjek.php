@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\RekodSuara;
 use App\Livewire\Forms\ProjekForm;
 use App\Models\Bayaran;
 use App\Models\Belanja;
@@ -16,6 +17,8 @@ use Livewire\Component;
 #[Layout('layouts::app')]
 class ButiranProjek extends Component
 {
+    use RekodSuara;
+
     #[Locked]
     public Projek $projek;
 
@@ -80,6 +83,23 @@ class ButiranProjek extends Component
         $this->bl = ['kerja_id' => $kerja, 'kategori' => KategoriBelanja::orderBy('susunan')->value('nama') ?? 'Lain-lain', 'amaun' => '', 'tarikh' => now()->toDateString(), 'penerima' => '', 'nota' => ''];
     }
 
+    public function suara(string $teks): void
+    {
+        $this->authorize('rekod', $this->projek);
+        $r = $this->huraiSuara($teks, 'auto', Projek::whereKey($this->projek->id)->get());
+        $kerja = $r['kerja_id'] ? ['kerja_id' => $r['kerja_id']] : [];
+
+        if ($r['jenis'] === 'bayaran') {
+            $this->bukaRekod('bayaran');
+            $this->b = self::isi($this->b, [...$kerja, 'pembayar' => $r['pembayar'], 'jenis' => $r['jenis_bayaran'], 'amaun' => $r['amaun'],
+                'tarikh' => $r['tarikh'], 'kaedah' => $r['kaedah']]);
+        } else {
+            $this->bukaRekod('belanja');
+            $this->bl = self::isi($this->bl, [...$kerja, 'kategori' => $r['kategori'], 'amaun' => $r['amaun'],
+                'tarikh' => $r['tarikh'], 'penerima' => $r['penerima'], 'nota' => $r['nota']]);
+        }
+    }
+
     public function simpanBayaran(): void
     {
         $this->authorize('rekod', $this->projek);
@@ -96,7 +116,7 @@ class ButiranProjek extends Component
 
         // Staf dipaksa Menunggu di pelayan (Projek::rekodBayaran), bukan sekadar disorok dalam borang.
         $this->projek->rekodBayaran(auth()->user(), $data);
-        $this->rekod = null;
+        $this->rekod = $this->dengar = null;
     }
 
     public function simpanBelanja(): void
@@ -113,7 +133,7 @@ class ButiranProjek extends Component
 
         $this->projek->belanja()->create([...$data, 'penerima' => (string) $data['penerima'],
             'kerja_id' => $this->projek->idKerja($data['kerja_id'] ?? null)]);
-        $this->rekod = null;
+        $this->rekod = $this->dengar = null;
     }
 
     // ---------- Kerja ----------
